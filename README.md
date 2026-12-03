@@ -150,6 +150,13 @@ if (verifactu) save(verifactu.invoice_id, verifactu.status) // created: true on 
   `issuer_legal_lines` adds legal texts under it (e.g. a sanitary register).
 - Needs the **`pdf`** app in the workspace and the `pdf_invoice.render` scope
   on the API key.
+- `proforma: true`: titled «Proforma», never registered (the SDK also sends
+  `preview`).
+- IRPF: `withholding_rate` and `withholding_amount`; `total` is then what is paid.
+
+`sdk.pdf.budget(body)` (`POST /pdf/budgets`) renders a budget with the same
+fields, `budget_number`, an optional `valid_until` and a `recipient` (the name
+is enough). Nothing is stored or registered.
 
 ## Webhooks
 

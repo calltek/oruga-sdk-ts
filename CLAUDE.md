@@ -39,7 +39,7 @@ nada de `InvoSDK`, `store()`, DTOs camelCase, `apiToken`, `environment`,
 src/
 ├── index.ts        ← superficie pública (export curado)
 ├── sdk.ts          ← OrugaSDK: config (apiKey ogk_ obligatoria), sdk.verifactu, request() genérico
-├── pdf.ts          ← sdk.pdf.invoice(): POST /pdf/invoices → { data, filename, verifactu } (cabeceras X-Verifactu-*)
+├── pdf.ts          ← sdk.pdf.invoice(): POST /pdf/invoices → { data, filename, verifactu } (cabeceras X-Verifactu-*); sdk.pdf.budget(): POST /pdf/budgets
 ├── verifactu.ts    ← sdk.verifactu.{invoices,records,taxpayers(+representations),errors,webhook}, 1:1 con los controladores
 ├── http.ts         ← cliente HTTP: Bearer ogk_, timeout, Idempotency-Key automática, reintentos, errores tipados
 ├── webhook.ts      ← verifyWebhookSignature / constructWebhookEvent / signWebhookPayload / WEBHOOK_HEADERS (X-Oruga-*)

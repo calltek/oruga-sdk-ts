@@ -29,7 +29,37 @@ function pdf(headers: Record<string, string> = {}, status = 200): Response {
     })
 }
 
+describe('sdk.pdf.budget', () => {
+    it('posts to /pdf/budgets and returns the PDF', async () => {
+        const { fetch, calls } = mockFetch(() => pdf())
+        const budget = {
+            issuer_nif: 'B39876958',
+            budget_number: 'P-1',
+            issue_date: '2026-12-03',
+            valid_until: '2026-12-31',
+            recipient: { name: 'CLIENTE SL' },
+            lines: body.lines,
+            tax_lines: body.tax_lines,
+            withholding_amount: '15.00',
+            total: '89.00',
+        }
+        const result = await makeSdk(fetch).pdf.budget(budget)
+
+        expect(calls[0].url).toBe('https://api.test/v1/pdf/budgets')
+        expect(calls[0].body).toEqual(budget)
+        expect(new Uint8Array(result.data)).toEqual(PDF_BYTES)
+        expect(result).not.toHaveProperty('verifactu')
+    })
+})
+
 describe('sdk.pdf.invoice', () => {
+    it('sends a proforma also as preview, so no API version registers it', async () => {
+        const { fetch, calls } = mockFetch(() => pdf())
+        await makeSdk(fetch).pdf.invoice({ ...body, proforma: true })
+
+        expect(calls[0].body).toMatchObject({ proforma: true, preview: true })
+    })
+
     it('posts the body and returns the PDF with the VERI*FACTU registration', async () => {
         const { fetch, calls } = mockFetch(() =>
             pdf({

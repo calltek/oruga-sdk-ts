@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0
+
+Needs an ORUGA API with `POST /pdf/budgets`.
+
+### Added
+
+- `sdk.pdf.budget(body)` (`POST /pdf/budgets`): PDF of a budget of your ERP.
+  Nothing is stored or registered. Types `RenderPdfBudgetInput`, `PdfBudgetResult`.
+- `withholding_rate` and `withholding_amount` (IRPF) on invoices and budgets.
+- Types for `proforma`, `zero_tax_label`, `show_empty_payment_method`,
+  `show_thanks`, `show_discount_column`, `lines[].gross_amount` and
+  `lines[].discount_value`. A `proforma` is always sent with `preview` too.
+
 ## 1.1.0 — 2026-11-11
 
 ### Added
