@@ -1,6 +1,6 @@
 {
     "name": "@calltek/oruga-sdk",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "type": "module",
     "description": "Official TypeScript SDK for the ORUGA API (VERI*FACTU and PDF invoices)",
     "main": "./dist/index.cjs",

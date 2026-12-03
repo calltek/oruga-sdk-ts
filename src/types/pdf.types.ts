@@ -67,6 +67,10 @@ export interface PdfInvoiceLine {
     discount_percent?: DecimalInput
     /** Line amount before taxes, with its discount applied. Required unless `is_title`. */
     amount?: DecimalInput
+    /** Line amount with taxes, printed instead of `amount`: on every line, adding up to `total`. */
+    gross_amount?: DecimalInput
+    /** Line discount as an amount, printed in the discount column. */
+    discount_value?: DecimalInput
     /** Value of each `line_columns` column, by key. */
     extra?: Record<string, string>
 }
@@ -83,6 +87,16 @@ export interface RenderPdfInvoiceInput {
     issuer_legal_lines?: string[]
     /** Draft: «BORRADOR» watermark, no QR, nothing registered in VERI*FACTU. */
     preview?: boolean
+    /** Titled «Proforma», without watermark or QR, never registered. The SDK also sends `preview`. */
+    proforma?: boolean
+    /** Replaces the tax breakdown when there is no tax or surcharge. */
+    zero_tax_label?: string
+    /** `false`: no «Forma de pago» without `payment_method`. @default true */
+    show_empty_payment_method?: boolean
+    /** `false`: no «Gracias por su confianza». @default true */
+    show_thanks?: boolean
+    /** Discount column even if no line has a discount. */
+    show_discount_column?: boolean
     /** Invoice id in your ERP: comes back in the VERI*FACTU webhooks. */
     external_id?: string
     /** Only if the NIF is a VERI*FACTU taxpayer in both environments of the workspace. */
@@ -105,11 +119,46 @@ export interface RenderPdfInvoiceInput {
     discount_amount?: DecimalInput
     /** Up to 12. */
     tax_lines: PdfTaxLine[]
-    /** Σ (base + tax_amount + surcharge_amount). */
+    /** IRPF withholding rate (%), only for the label. */
+    withholding_rate?: DecimalInput
+    /** IRPF withheld: printed subtracting. VERI*FACTU gets the amount without it. */
+    withholding_amount?: DecimalInput
+    /** Amount to pay: Σ (base + tax_amount + surcharge_amount) − `withholding_amount`. */
     total: DecimalInput
     /** Plain text; line breaks are kept. */
     notes?: string
     payment_method?: string
+}
+
+/**
+ * Body of `POST /pdf/budgets`: an invoice's without what only invoices have
+ * (type, corrections, draft and VERI*FACTU).
+ */
+export interface RenderPdfBudgetInput
+    extends Omit<
+        RenderPdfInvoiceInput,
+        | 'preview'
+        | 'proforma'
+        | 'external_id'
+        | 'environment'
+        | 'invoice_number'
+        | 'invoice_type'
+        | 'rectification_type'
+        | 'rectified_invoices'
+        | 'recipient'
+    > {
+    budget_number: string
+    /** Printed as «Válido hasta». */
+    valid_until?: CalendarDate
+    /** The name is enough. */
+    recipient: PdfRecipient
+}
+
+export interface PdfBudgetResult {
+    /** The PDF bytes. */
+    data: ArrayBuffer
+    contentType: string | null
+    filename: string | null
 }
 
 /** What VERI*FACTU did with the invoice (from the `X-Verifactu-*` headers). */

@@ -2,11 +2,17 @@
  * `sdk.pdf.*` — the ORUGA PDF API (`/v1/pdf/*`): invoices from your ERP
  * rendered with ORUGA's template and the issuer's brand. If the issuer NIF is
  * a VERI*FACTU taxpayer of the workspace, the same call registers the invoice
- * and the PDF carries its QR.
+ * and the PDF carries its QR. Budgets are only rendered.
  */
 
 import type { HttpClient } from './http'
-import type { PdfInvoiceResult, PdfVerifactuRegistration, RenderPdfInvoiceInput } from './types/pdf.types'
+import type {
+    PdfBudgetResult,
+    PdfInvoiceResult,
+    PdfVerifactuRegistration,
+    RenderPdfBudgetInput,
+    RenderPdfInvoiceInput,
+} from './types/pdf.types'
 import type { RequestOptions } from './types/sdk.types'
 import type { VerifactuRecordStatus } from './types/verifactu.types'
 
@@ -43,10 +49,25 @@ export class PdfClient {
      * 5xx are retried like idempotent requests.
      */
     async invoice(body: RenderPdfInvoiceInput, options?: RequestOptions): Promise<PdfInvoiceResult> {
+        // An API that does not know `proforma` drops it and would register the invoice: `preview` stops that
+        const payload = body.proforma ? { ...body, preview: true } : body
+        const { result, headers } = await this.render('/pdf/invoices', payload, options)
+        return { ...result, verifactu: readVerifactuHeaders(headers) }
+    }
+
+    /**
+     * Render a budget of your ERP (`POST /pdf/budgets`). Nothing is stored or
+     * registered, so it is safe to retry.
+     */
+    async budget(body: RenderPdfBudgetInput, options?: RequestOptions): Promise<PdfBudgetResult> {
+        return (await this.render('/pdf/budgets', body, options)).result
+    }
+
+    private async render(path: string, body: unknown, options?: RequestOptions) {
         const response = await this.http.requestWithResponse<ArrayBuffer>({
             ...options,
             method: 'POST',
-            path: '/pdf/invoices',
+            path,
             body,
             responseType: 'arrayBuffer',
             retryable: true,
@@ -55,10 +76,12 @@ export class PdfClient {
         const disposition = response.headers.get('content-disposition') ?? ''
         const match = /filename="([^"]*)"/.exec(disposition)
         return {
-            data: response.data,
-            contentType: response.headers.get('content-type'),
-            filename: match ? match[1] : null,
-            verifactu: readVerifactuHeaders(response.headers),
+            result: {
+                data: response.data,
+                contentType: response.headers.get('content-type'),
+                filename: match ? match[1] : null,
+            },
+            headers: response.headers,
         }
     }
 }
